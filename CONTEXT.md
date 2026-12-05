@@ -1200,6 +1200,9 @@ log, and every timing assumption a condition on executions. The README now point
 
 ## Pins moved to Lean and Mathlib v4.36.0, on the branch `ethlib-v4.36` (2026-12-05)
 
+The branch was first named `ethlib-v4.36`; it was pushed and renamed `lean-mathlib-v4.36-for-ethlib` on
+2026-12-06 (Roberto: a name that says what the branch is about). The entry below keeps the first name.
+
 EthLib requires this package as a Lake dependency (Roberto, 5 Dec 2026, the ethlib campaign's
 `EL-D-ETH18 (b)`), so on the branch `ethlib-v4.36`, from `f600bd4`, the pins follow EthLib's:
 `lean-toolchain` `v4.36.0`, Mathlib `v4.36.0`, and the manifest at EthLib's commits of the nine

@@ -340,7 +340,7 @@ Module roots are the flavour names, so imports read `import StsMultisetLog` or
 
 **The two pins move together.** `lean-toolchain` is `leanprover/lean4:v4.36.0` and
 `lakefile.toml` requires Mathlib `v4.36.0`; they have to agree, and bumping one means bumping the
-other. On the branch `ethlib-v4.36` they are EthLib's, which requires this package. Note how Lake behaves if this package is *required* somewhere: it joins that build graph,
+other. On the branch `lean-mathlib-v4.36-for-ethlib` they are EthLib's, which requires this package. Note how Lake behaves if this package is *required* somewhere: it joins that build graph,
 which resolves a single rev per dependency name and uses a single toolchain, so whatever
 requires it must be pinned to the same two versions.
 
