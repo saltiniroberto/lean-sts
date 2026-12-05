@@ -273,9 +273,9 @@ theorem Step.corrupt_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [Decid
       c'.view = c.view ∧ c'.adv = insert v c.adv ∧ c'.crashed = c.crashed ∧
       c'.sent = c.sent := by
   obtain ⟨h1, rfl⟩ := h
-  refine ⟨h1, Config.setNode_self v none c, if_pos rfl, fun v' hv => ⟨?_, ?_⟩, rfl, rfl, rfl, rfl⟩
+  refine ⟨h1, Config.setNode_self v none c, ite_eq_left rfl, fun v' hv => ⟨?_, ?_⟩, rfl, rfl, rfl, rfl⟩
   · exact Config.setNode_other v v' none c hv
-  · exact if_neg (Ne.symm hv)
+  · exact ite_eq_right (Ne.symm hv)
 
 /-- A `restart v keep` step is taken only at a validator `v` not corrupted, crashed or with its
     local state unknown, whose clock reads some `t`. It takes `v` out of `crashed`; `v`'s local
@@ -626,7 +626,7 @@ theorem Step.clock_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [Decidab
   case corrupt =>
     intro d w _ _ hne
     have hvw : v ≠ w := fun hvw => hne (by rw [hvw])
-    exact if_neg (Ne.symm hvw)
+    exact ite_eq_right (Ne.symm hvw)
   all_goals intros; simp
 
 /-- A step never sets a clock back: when `v`'s clock reads `t` before the step and `t'` after it,
@@ -788,7 +788,7 @@ theorem Step.clock_ne_none_of_getElem_ne_none {Node Msg NodeState Ev : Type} [De
     by_cases hvw : v = w
     · subst hvw; exact absurd (Config.setNode_self v none d) hv'
     · show (if w = v then none else d.clock v) ≠ none
-      rw [if_neg (Ne.symm hvw)]
+      rw [ite_eq_right (Ne.symm hvw)]
       exact hinv fun hn => hv' ((Config.setNode_other w v none d hvw).trans hn)
   case crashDuring =>
     intro d w na k _ _ res _ _ _ _ hinv hv'

@@ -1,5 +1,5 @@
 module
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import RealStsMulticastMultisetLog.Spec.Protocol
 
 @[expose] public section

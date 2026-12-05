@@ -182,6 +182,7 @@ def StrongFair {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableEq Ms
     {Pr : Protocol Node Msg NodeState Ev} (x : Exec Pr) (a : Action Node Msg Ev) : Prop :=
   (∀ i : Nat, ∃ j, i ≤ j ∧ x.Enabled j a) → ∀ i : Nat, ∃ j, i ≤ j ∧ x.lbl j = a
 
+set_option linter.unusedVariables false in
 /-- A condition on executions, which a statement takes as a hypothesis. While a node is up (not
     crashed, with its local state known) and not corrupted, its clock, once started at any reading,
     comes to every greater reading; a crash or a corruption by the real time `t + ΔClockBehind`
