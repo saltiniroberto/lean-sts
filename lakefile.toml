@@ -7,7 +7,7 @@ version = "0.1.0"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.32.2"
+rev = "v4.36.0"
 
 # One `lean_lib` per flavour. Nothing is shared between them by design, so a build touches only
 # the flavour that is imported, and a flavour may diverge without touching the others. The
