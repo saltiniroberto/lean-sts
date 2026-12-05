@@ -1,7 +1,7 @@
 name = "sts-framework"
 version = "0.1.0"
 
-# Mathlib rev must match lean-toolchain (leanprover/lean4:v4.32.2). Lake resolves one rev per
+# Mathlib rev must match lean-toolchain (leanprover/lean4:v4.36.0). Lake resolves one rev per
 # dependency name across a whole build graph and builds it under one toolchain, so a package
 # that requires this one has to agree on both. Bump the two together.
 [[require]]

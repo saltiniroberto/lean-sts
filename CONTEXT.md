@@ -75,6 +75,28 @@ repository this was extracted from keeps its own copy.
   hazard of a `str.replace` that silently *matches nothing*: this one silently matches too
   much. Count declarations before and after, or anchor on the end of the intended span.
 
+- **On Mathlib v4.36.0 `Finset` is a `SetLike`.** A Finset membership that a `simp` leaves
+  unrewritten no longer unfolds to a structure, so `.1` or `rcases` on it fails ("not an
+  inductive datatype", with a `Quot.lift` in the message). A `simp only [d₁, d₂, …,
+  Finset.mem_filter] at h` that unfolds nested `Finset.filter` definitions in one call leaves the
+  inner memberships unrewritten (neither `simp` nor `rw` matches them); `unfold d₁ d₂ … at h`, then
+  `simp only [Finset.mem_filter] at h`, works (2026-12-05, majorum's `Mfc.lean`).
+- **`simp only [d]` rewrites an `if`'s condition but not its `Decidable` instance.** Unfolding a
+  structure-valued `def` (majorum's `components`) leaves the instance naming the projection of the
+  unreduced term; on v4.36.0 `split_ifs` then splits neither and the `if` stays in the goal.
+  `unfold d` first, which rewrites the instance too (2026-12-05, `Simulation.lean`,
+  `MfcEquiv.lean`).
+- **A failing nested `by` does not make `first` try the next alternative.** In
+  `first | … | exact ⟨by simp, by simp⟩ | …`, a `by simp` that fails is logged, not thrown, so the
+  alternative counts as taken and the error is reported there.
+- **A value whose type is a definition by match is not a value of the reduced type, for `simp`.**
+  After `cases` on an action, `res : Reaction NodeState Msg (.tick q t)` is definitionally a
+  `NodeStepResult NodeState Msg`, but on v4.36.0 `simp` lemmas about `applyNodeStepResult` no
+  longer fire on terms built from it; `change NodeStepResult NodeState Msg at res` first
+  (2026-12-05, `StsReactionInLabel/Reachable.lean`).
+- On v4.36.0 `if_pos` and `if_neg` are deprecated for `ite_eq_left` and `ite_eq_right`, and the
+  module `Mathlib.Data.Real.Basic` for `Mathlib.Basic.Real.Basic`.
+
 ## The framework attempts
 
 #### Framework.Sts2 — the generic framework (2026-08-01)
@@ -1175,3 +1197,19 @@ log, and every timing assumption a condition on executions. The README now point
 ## `RealStsMulticastMultisetLog`: runs extend observed runs, one name per condition, no consensus condition (2026-11-14)
 
 `30315d8`: `ObservedRun St Lbl` (configurations, actions, stamps with `mono`, `progress`, `init_stamp`) is generic in the configuration and action types, and `Execution` extends it; `Config` is `ObservedConfig` at local states, and `observe readLocal π` is `π.toObservedRun.map readLocal`. Each condition is written once, on observed runs, under its plain name (the `G` suffix and the forms over `Exec Pr` removed), so it applies to a run as it is. Rejected: the class `Observable` over every type of run (`d45dbb1` removed it) and two forms per condition with `…_iff` theorems between them, which only restated definitional equalities. `b4b17ff`: the conditions about one asynchronous period after a healing phase and `Spec/ValidatorSets.lean` are removed, since they read what only consensus protocols have; the project that states them keeps them. `Analysis/Observable.lean` now proves, for each condition, that it says the same on `y.map g` as on `y` (`…_map`), with the readings of `y.map g` and of `observe readLocal π`; the `…_iff` theorems, the simp set `observable_exec` and its page `Analysis/ObservableSimpAttr.lean` are deleted (the class they served is gone).
+
+## Pins moved to Lean and Mathlib v4.36.0, on the branch `ethlib-v4.36` (2026-12-05)
+
+EthLib requires this package as a Lake dependency (Roberto, 5 Dec 2026, the ethlib campaign's
+`EL-D-ETH18 (b)`), so on the branch `ethlib-v4.36`, from `f600bd4`, the pins follow EthLib's:
+`lean-toolchain` `v4.36.0`, Mathlib `v4.36.0`, and the manifest at EthLib's commits of the nine
+packages the two share. `dev`, where `f600bd4` lies, keeps `v4.32.2`. Rejected: copying the eight files of
+`RealStsMulticastMultisetLog` into EthLib (`EL-D-ETH18 (a)`).
+
+What the bump took, each fix in the proof only, no statement changed: six warnings in
+`RealStsMulticastMultisetLog` (deprecated names and import; an unused parameter kept by design);
+`StsReactionInLabel/Reachable.lean` (5 errors) and majorum's `Mfc.lean` (2), `Simulation.lean`
+(3) and `MfcEquiv.lean` (4), the causes in the gotchas above. A finding not caused by the bump:
+majorum had not built since `8ee8b46` (2 Sept), which added `c[p].clock < t` to the tick's
+enabling condition; 37 proof sites in seven files read it as the awake membership alone, and now
+take the first conjunct. Every library builds, with no warning in `RealStsMulticastMultisetLog`.
