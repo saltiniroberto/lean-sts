@@ -383,7 +383,8 @@ theorem sends_align {view5 : View Node M} {st5 : NodeState Node (Chain Tx) (QCer
       (handler2Core Q n kappa pool proposer simBlank pk2 p t view2 st2).send = 0) ∨
     ((handlerCore (components n kappa pool proposer) Q pk5 p t view5 st5).send ≠ 0 ∧
       (handler2Core Q n kappa pool proposer simBlank pk2 p t view2 st2).send ≠ 0) := by
-  simp only [handlerCore, handler2Core, components, apply_ite NodeStepResult.send, hact]
+  unfold handlerCore handler2Core components
+  simp only [apply_ite NodeStepResult.send, hact]
   split_ifs <;>
     first
       | exact Or.inl ⟨rfl, rfl⟩

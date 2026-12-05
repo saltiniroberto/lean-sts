@@ -86,7 +86,8 @@ theorem votesFor_subset_filtered (V : View Node (Msg (Chain Tx) QC)) (ch : Chain
 theorem votesFor_subset_votes (V : View Node (Msg (Chain Tx) QC)) (ch : Chain Tx)
     (t : Nat) : votesFor V ch t ⊆ votes V := by
   intro sm h
-  simp only [votesFor, filLmd, fil1Exp, filEq, Finset.mem_filter] at h
+  unfold votesFor filLmd fil1Exp filEq at h
+  simp only [Finset.mem_filter] at h
   exact h.1.1.1.1
 
 theorem votesFor_extends {V : View Node (Msg (Chain Tx) QC)} {ch : Chain Tx} {t : Nat}
@@ -99,7 +100,8 @@ theorem votesFor_extends {V : View Node (Msg (Chain Tx) QC)} {ch : Chain Tx} {t 
 theorem sender_mem_voters {V : View Node (Msg (Chain Tx) QC)} {ch : Chain Tx} {t : Nat}
     {sm : SignedMsg Node (Msg (Chain Tx) QC)} (h : sm ∈ votesFor V ch t) :
     sm.sender ∈ voters V t := by
-  simp only [votesFor, filLmd, fil1Exp, filEq, Finset.mem_filter] at h
+  unfold votesFor filLmd fil1Exp filEq at h
+  simp only [Finset.mem_filter] at h
   obtain ⟨⟨⟨⟨hv, -⟩, hexp⟩, -⟩, -⟩ := h
   simp only [voters, fil1Exp, Finset.mem_image]
   exact ⟨sm, Finset.mem_filter.2 ⟨hv, hexp⟩, rfl⟩

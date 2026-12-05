@@ -168,7 +168,7 @@ theorem components_voteHits (V : View Node M) (slot : Nat) (chMFC : Chain Tx) :
   rw [mem_voteHits2]
   unfold Components.voteHits
   rw [Finset.mem_biUnion]
-  simp only [components]
+  unfold components
   constructor
   · rintro ⟨sm, hsm, hc⟩
     revert hc
