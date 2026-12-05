@@ -919,30 +919,30 @@ def TickOncePerReading {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Ms
   ∀ (i j : Nat) (p : Node) (t : Time), lbl x i = .tick p → clock x i p = some t →
     lbl x j = .tick p → clock x j p = some t → i = j
 
-/-- A condition on executions, which a statement takes as a hypothesis. At every step that is
-    neither a tick nor a delivery, each envelope put on the wire is a copy of a signed message
-    already on it, or is signed by a corrupted validator and forges no honest validator: neither its
-    message's object nor any object that object includes, when attributed to a validator honest at
-    that step, is new on the wire. Who an object is attributed to, `author`, and what it includes,
-    `carries`, are the protocol's, passed as parameters.
+/-- A condition on executions, which a statement takes as a hypothesis. At every step of the
+    adversary, each envelope put on the wire is a copy of a signed message already on it, or is
+    signed by a corrupted validator and forges no honest validator: neither its message's object nor
+    any object that object includes, when attributed to a validator honest at that step, is new on
+    the wire. Who an object is attributed to, `author`, and what it includes, `carries`, are the
+    protocol's, passed as parameters.
 
-    The steps bound are those that put envelopes on the wire without being a tick or a delivery: an
-    `adversarial` step, a protocol event (`custom`), and a reaction interrupted by a crash
-    (`crashDuring`); the other steps of that kind put nothing on the wire. The adversary's half of
-    unforgeability; the other half, that the ticks and deliveries of honest validators forge
-    nothing, is the protocol's.
+    The steps bound are the adversary's, `adversarial p m recipients`: the only step that puts on
+    the wire what no reaction sent (`spec`). An honest node's own sends are not bound, whether its
+    reaction completes (`tick`, `deliver`, `custom`) or a crash interrupts it (`crashDuring`): that
+    they forge nothing is the other half of unforgeability, the protocol's. So the condition
+    excludes no run in which an honest node crashes during a reaction.
 
     **The formula, clause by clause.**
 
-    1. A step `i` that is neither a tick nor a delivery, and an envelope `e` it puts on the wire.
+    1. A step `i` of the adversary, and an envelope `e` it puts on the wire.
 
-           ∀ (i : Nat) (e : Envelope Node Msg), (∀ p : Node, x.lbl i ≠ .tick p) →
-             (∀ (p : Node) (e' : Envelope Node Msg), x.lbl i ≠ .deliver p e') →
+           ∀ (i : Nat) (p : Node) (m : Msg) (r : Recipients Node) (e : Envelope Node Msg),
+             x.lbl i = .adversarial p m r →
              e ∈ x[i + 1].sent - x[i].sent → …
 
-       Read aloud: for every step `i` that is no node's timer interrupt and no delivery, and every
-       envelope `e` of which configuration `i + 1` has one more copy in its sent envelopes than
-       configuration `i`.
+       Read aloud: for every step `i` labelled as the adversary's send of the message `m` by `p` to
+       the recipients `r`, and every envelope `e` of which configuration `i + 1` has one more copy
+       in its sent envelopes than configuration `i`.
 
     2. A copy.
 
@@ -966,8 +966,8 @@ def TickOncePerReading {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Ms
 def UnforgeableSends {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Msg]
     (author : (m : Msg) → Option Node) (carries : (m : Msg) → (m' : Msg) → Prop)
     (x : ObservedRun (ObservedConfig Node Msg L) (Action Node Msg Ev)) : Prop :=
-  ∀ (i : Nat) (e : Envelope Node Msg), (∀ p : Node, lbl x i ≠ .tick p) →
-    (∀ (p : Node) (e' : Envelope Node Msg), lbl x i ≠ .deliver p e') →
+  ∀ (i : Nat) (p : Node) (m : Msg) (r : Recipients Node) (e : Envelope Node Msg),
+    lbl x i = .adversarial p m r →
     e ∈ sent x (i + 1) - sent x i →
     (∃ e' ∈ sent x i, e'.toSignedMsg = e.toSignedMsg) ∨
       (e.sender ∈ adv x i ∧
