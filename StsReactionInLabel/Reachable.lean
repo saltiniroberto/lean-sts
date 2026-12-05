@@ -52,11 +52,13 @@ theorem viewsSound {c : Config Node Msg NodeState} (h : Reachable Pr S c) : View
       | advance t => exact ih
       -- tick: the view is untouched, the network only grows
       | tick q t =>
+          change NodeStepResult NodeState Msg at res
           intro p m hm
           simp [spec] at hm
           exact Or.inl (ih p m hm)
       -- deliver: the one new message was in `sent` by the action's own condition
       | deliver q msg =>
+          change NodeStepResult NodeState Msg at res
           intro p m hm
           by_cases hpq : p = q
           · subst hpq
@@ -68,10 +70,12 @@ theorem viewsSound {c : Config Node Msg NodeState} (h : Reachable Pr S c) : View
             exact Or.inl (ih p m hm)
       -- wake and custom: as tick
       | wake q =>
+          change NodeStepResult NodeState Msg at res
           intro p m hm
           simp [spec] at hm
           exact Or.inl (ih p m hm)
       | custom q ev =>
+          change NodeStepResult NodeState Msg at res
           intro p m hm
           simp [spec] at hm
           exact Or.inl (ih p m hm)
