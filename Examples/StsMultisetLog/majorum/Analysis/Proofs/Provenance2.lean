@@ -242,7 +242,7 @@ theorem emitted_step2 {x : Exec Pr2 S} {k : Nat}
     obtain ⟨mm, hmm, hsm⟩ := Multiset.mem_map.mp hem'
     subst hsm
     simp only [spec] at hen
-    refine Or.inl ⟨t, dt, pk, ?_, rfl, hen, rfl, ?_, ?_⟩
+    refine Or.inl ⟨t, dt, pk, ?_, rfl, hen.1, rfl, ?_, ?_⟩
     · simpa [setClock_getElem] using hpk
     · simp [setClock_getElem]
     · simpa [setClock_getElem] using hmm
@@ -590,7 +590,7 @@ theorem active_of_open_join [Fintype Node] {x : Exec Pr2 S}
   have hawk : p ∈ S.awake ((x[j].time : Int)) := by
     have := hstepj0.1
     simp only [spec] at this
-    exact this
+    exact this.1
   -- `voting(t)` as an integer
   have hvot : Q.voting (t : Int) = ((Q.slotLength * t + Q.delta : Nat) : Int) := by
     unfold Params.voting
@@ -1266,7 +1266,7 @@ theorem tick_reading {x : Exec Pr2 S} (hsync : SynchronizedClocks x) {k : Nat} {
   have hAw : x.Awake (k + 1) p := by
     show p ∈ S.awake ((x[k + 1].time : Int))
     rw [htime]
-    exact hen
+    exact hen.1
   have := hsync (k + 1) p hAw
   rw [hclock, htime] at this
   omega
@@ -2373,13 +2373,13 @@ theorem majority_transfer {x : Exec Pr2 S} (hsync : SynchronizedClocks x)
     rw [hk] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hAwj : x.Awake j vi := by
     have hstep := x.step j
     rw [hj] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hVp_sub : ∀ m, m ∈ x[k][vp].view → m ∈ x[j][vi].view := by
     intro m hm
     refine hrel k j vp vi m hAwk hm ?_ hAwj
@@ -2586,7 +2586,7 @@ theorem honest_vote_chain {x : Exec Pr2 S}
     rw [hlblj] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   obtain ⟨dt, pkd, hpkd, -, hsend⟩ := tick_delta_send hlblj hem
   have hcontent := handler2_vote_content (voting_reading_mod Q s) hsend
   rw [voting_reading_div Q s, hmsg] at hcontent
@@ -2872,7 +2872,7 @@ theorem mfc_vote_ok {x : Exec Pr2 S}
     rw [hj] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hinv := honest_vote_chain hsync hstepw hdiv hdil hone hwpt hmc hsyn hslp hcb hfn
     hcard hgst
   set chMFC := mfc (processProposals2 n proposer (x[j][p].view) s
@@ -3511,7 +3511,7 @@ theorem activeVotesEq_of_propose {x : Exec Pr2 S}
     rw [hlblk] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hmemk : (⟨vp, Msg.propose chp chC qc ck (t0 + 1)⟩ :
       SignedMsg Node (Msg (Chain Tx) (QCert Node Tx))) ∈ x[k + 1].sent := by
     have h := hemk
@@ -3555,7 +3555,7 @@ theorem activeVotesEq_of_propose {x : Exec Pr2 S}
     rw [hlblj] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hgate : x[j][p].st.activeAt ≤ Q.slotLength * (t0 + 1) + Q.delta := by
     refine activeAt_le_voting hsync hmono (t1 := t0 + 1) ?_ (le_of_eq htj)
     intro r h1 h2
@@ -3817,7 +3817,7 @@ theorem le_chi_at_fconf {x : Exec Pr2 S}
     rw [hj] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   -- the post-state chain
   obtain ⟨dt, pk, hpkk, hst, -⟩ := tick_effect hj
   rw [hst, handler2_fastconfirm (fconf_reading_mod Q t), fconf_reading_div Q t]
@@ -4233,7 +4233,7 @@ theorem le_chi_of_honest_proposal {x : Exec Pr2 S}
     rw [hlblk] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   obtain ⟨tp0, rfl⟩ : ∃ tp0, tp = tp0 + 1 := ⟨tp - 1, by omega⟩
   simp only [Nat.add_sub_cancel] at hchp_ext
   have hMokP := mfc_propose_ok hsync hstepw hdiv hdil hone hwpt hmc hsyn hslp hcb hfn

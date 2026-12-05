@@ -622,8 +622,8 @@ noncomputable def simulate (x5 : Exec Pr5 S) : Exec Pr2 S where
         obtain ⟨hen, -⟩ := hstep5
         simp only [simLbl, h]
         refine ⟨?_, ?_⟩
-        · show p ∈ S.awake (((simState x5 k).1.time : Int))
-          rw [sim_time]
+        · show p ∈ S.awake (((simState x5 k).1.time : Int)) ∧ (simState x5 k).1[p].clock < t
+          rw [sim_time, sim_clock]
           exact hen
         · show NodeStep Pr2 p .tick (setClock p t (simState x5 k).1)
             (simState x5 (k + 1)).1

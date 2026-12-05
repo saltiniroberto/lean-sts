@@ -247,7 +247,7 @@ theorem le_fcs_of_votes {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1 ≤ k
     rw [hlbl] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   -- every slot-`t` active's vote is in the view and supports `chp`
   have hsub : Active Q S (t : Int) ⊆ (((votes x5[j][vi].view).filter (fun sm =>
       msgSlot sm.msg = t ∧ chainLe chp (msgChain sm.msg))).image SignedMsg.sender) := by
@@ -446,7 +446,7 @@ theorem propose_chain_facts5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1 
     rw [hlblk] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   obtain ⟨tp0, rfl⟩ : ∃ tp0, tp = tp0 + 1 := ⟨tp - 1, by omega⟩
   simp only [Nat.add_sub_cancel] at hchp_ext
   have hMokP := mfc_propose_ok hsync2 hstepw2 hdiv2 hdil2 hone2 hwpt2 hmc2 hsyn2 hslp2

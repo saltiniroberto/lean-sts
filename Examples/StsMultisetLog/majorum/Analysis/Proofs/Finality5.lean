@@ -1122,7 +1122,7 @@ theorem propose_fields5 {x5 : Exec Pr5 S} (hsync : SynchronizedClocks x5)
       rw [hlblp] at hstep
       have h := hstep.1
       simp only [spec] at h
-      exact h
+      exact h.1
     refine ⟨hprop, kp, hkpi, hlblp, htkp, hawk, hemp,
       by rw [hm.2.2.2.1, MfcEquiv.components_gj], ?_, hm.2.1, hm.2.2.1⟩
     rw [hm.1, MfcEquiv.components_extend]
@@ -1247,7 +1247,7 @@ theorem lemma17_gjFrozen {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5)
     rw [hlbl] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hvot : Q.voting (t : Int) = ((Q.slotLength * t + Q.delta : Nat) : Int) := by
     unfold Params.voting
     push_cast
@@ -2314,7 +2314,7 @@ theorem chAva_eq_chp_at_fconf5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 
     rw [hlblf] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   obtain ⟨s0, rfl⟩ : ∃ s0, t = s0 + 1 := ⟨t - 1, by omega⟩
   -- the pre-state available chain is below `chp`: up to the vote reading by
   -- `chAva_le_chp_before5`, and the only write in between is this slot's fast confirm,
@@ -2374,7 +2374,7 @@ theorem chAva_eq_chp_at_fconf5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 
               rw [hlbl] at hstep
               have h := hstep.1
               simp only [spec] at h
-              exact h
+              exact h.1
             rw [hw, fastConfirm_eq_chp5 H5 hκ hwin5 hga ht hsent hhon_i hhon_t
               hgat hAwm (le_of_eq hti.symm) (by
                 have hexp : Q.slotLength * (s0 + 1 + 1)
@@ -2563,7 +2563,7 @@ theorem vote_tick_bounds_chp5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1
     rw [hlbl] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hvot : Q.voting (t : Int) = ((Q.slotLength * t + Q.delta : Nat) : Int) := by
     unfold Params.voting
     push_cast
@@ -2605,7 +2605,7 @@ theorem vote_tick_bounds_chp5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1
     rw [hlblim] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hgjseedle : chainLe x5[m][u].st.gjFrozen.ch chp := by
     rw [hgf]
     exact justified_le_chp_before5 H5 hκ hwin5 hga ht hsent hhon_i hhon_t hgat (by omega)
@@ -2772,7 +2772,7 @@ theorem chAva_and_justified_le_chp5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (h
           rw [hlbl] at hstep
           have h := hstep.1
           simp only [spec] at h
-          exact h
+          exact h.1
         rw [hw, fastConfirm_eq_chp5 H5 hκ hwin5 hga ht hsent hhon_i hhon_t hgat hAwm'
           (by omega) (by omega)]
         exact chainLe_refl _
@@ -2890,7 +2890,7 @@ theorem finvote_target_eq_chp5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 
     rw [hlblim] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hseedgj : x5[k][sm.sender].st.gjFrozen = T := by
     rw [hgf]
     exact gj_eq_window5 H5 ht hp hAwim
@@ -3048,7 +3048,7 @@ theorem finvote_of_active5_next {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ :
     rw [hlblim] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hseedgj : x5[m][vi].st.gjFrozen = T := by
     rw [hgf]
     exact gj_eq_window5 H5 ht hp hAwim
@@ -3338,7 +3338,7 @@ theorem chAva_ge_chp_at_fconf_next5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5)
     rw [hlblf] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hfc := fastConfirm_ge_chp_next5 H5 hp1 hAwf (le_of_eq htf.symm) (by omega)
   rw [Availability5.chAva_at_fconf5 hlblf]
   by_cases hb : chainLe ((components (Fintype.card Node) kappa pool proposer).fastConfirm
@@ -3525,7 +3525,7 @@ theorem finvote_source_next25 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1
     rw [hlblim] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hseedgj : x5[m][vi].st.gjFrozen = ⟨chp, t + 1⟩ := by
     rw [hgf]
     exact gj_eq_window5 H5 (by omega) hp1 hAwim (by omega) (by omega)
@@ -3848,7 +3848,7 @@ theorem chp_le_chFin_at_vote5 {x5 : Exec Pr5 S} (H5 : SettingGA Q S x5) (hκ : 1
     rw [hlbl] at hstep
     have h := hstep.1
     simp only [spec] at h
-    exact h
+    exact h.1
   have hvot3 : Q.voting (((t + 1 + 1 + 1 : Nat)) : Int)
       = ((Q.slotLength * (t + 1 + 1 + 1) + Q.delta : Nat) : Int) := by
     unfold Params.voting

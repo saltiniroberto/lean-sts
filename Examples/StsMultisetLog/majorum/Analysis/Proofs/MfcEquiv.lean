@@ -1082,7 +1082,7 @@ theorem tick_reading5 {x5 : Exec Pr5 S} (hsync : SynchronizedClocks x5)
     rw [tick_time5 hlbl]
     have h1 := hstep.1
     simp only [spec] at h1
-    exact h1
+    exact h1.1
   have hs := hsync (k + 1) p hawk
   rw [hclock] at hs
   rw [← tick_time5 hlbl, ← hs]
@@ -1270,7 +1270,7 @@ theorem activeVotesExtend_transfer' {x5 : Exec Pr5 S} {x2 : Exec Pr2 S}
         rw [ht5]
         have h1 := hstep.1
         simp only [spec] at h1
-        exact h1
+        exact h1.1
       have hs := hsync5 (k + 1) p hawk
       rw [hclock] at hs
       exact hs.symm
@@ -1334,7 +1334,7 @@ theorem activeVotesEq_transfer' {x5 : Exec Pr5 S} {x2 : Exec Pr2 S}
         rw [ht5]
         have h1 := hstep.1
         simp only [spec] at h1
-        exact h1
+        exact h1.1
       have hs := hsync5 (k + 1) p hawk
       rw [hclock] at hs
       exact hs.symm
@@ -1482,7 +1482,7 @@ theorem mfc_bounds_of_ave2 (hn : n = Fintype.card Node)
       rw [hlbl2] at hstep
       have h1 := hstep.1
       simp only [spec] at h1
-      exact h1
+      exact h1.1
     have hbound := le_mfc_at_propose_of_ave hsync2 hstepw2 hdil2 hwpt2 hone2 hmc2
       hsyn2 hslp hcb hfn (le_refl _) hgst ht hvotes2 htb hawk2
     simpa using hbound
@@ -1761,7 +1761,7 @@ theorem lemma13 (hn : n = Fintype.card Node)
       rw [hlbl2] at hstep
       have h1 := hstep.1
       simp only [spec] at h1
-      exact h1
+      exact h1.1
     have hchi := (chi_le_mfc hsync2 hstepw2 hdiv2 hdil2 hone2 hwpt2 hmc2 hsyn2 hrel2
       hslp hcb hfn (le_refl _) hgst hκ hwin2 a2 w2 k vj s0).1 hawk2 htb
       (le_trans hta2 hta)
@@ -2251,7 +2251,7 @@ theorem agree_propose_at_tick (hn : n = Fintype.card Node)
           rw [hlbl2] at hstep
           have h1 := hstep.1
           simp only [spec] at h1
-          exact h1
+          exact h1.1
         have h4 : t = Q.slotLength * (s1 + 1) := by
           have h := Nat.div_add_mod t Q.slotLength
           rw [hs1, hmod] at h
@@ -3211,13 +3211,13 @@ theorem valid2_counterpart5 (hn : n = Fintype.card Node)
       rw [hlbl] at hstep
       have h1 := hstep.1
       simp only [spec] at h1
-      exact h1
+      exact h1.1
     have hawk' : x5.Awake k' q := by
       have hstep := x5.step k'
       rw [hlbl'] at hstep
       have h1 := hstep.1
       simp only [spec] at h1
-      exact h1
+      exact h1.1
     have htimes : x5[k'].time + Q.delta ≤ x5[k].time := by
       have h1 : x5[k'].time = t' := tick_reading5 hsync5 hlbl'
       have h2 : x5[k].time = Q.slotLength * s + Q.delta :=

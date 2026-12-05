@@ -302,7 +302,7 @@ theorem emitted_step {x : Exec Pr S} {k : Nat} {sm : SignedMsg Node (Msg (Chain 
     obtain ⟨mm, hmm, hsm⟩ := Multiset.mem_map.mp hem'
     subst hsm
     simp only [spec] at hen
-    refine Or.inl ⟨t, rfl, hen, rfl, ?_, pk, ?_, ?_⟩
+    refine Or.inl ⟨t, rfl, hen.1, rfl, ?_, pk, ?_, ?_⟩
     · simp [setClock_getElem]
     · simpa [setClock_getElem] using hpk
     · simpa [setClock_getElem] using hmm
@@ -688,7 +688,7 @@ theorem active_of_open_join5 [Fintype Node] {x : Exec Pr S}
   have hawk : p ∈ S.awake ((x[j].time : Int)) := by
     have := hstepj.1
     simp only [spec] at this
-    exact this
+    exact this.1
   -- `voting(t)` as an integer
   have hvot : Q.voting (t : Int) = ((Q.slotLength * t + Q.delta : Nat) : Int) := by
     unfold Params.voting

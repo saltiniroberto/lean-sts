@@ -127,7 +127,7 @@ theorem tau_stable {x5 : Exec Pr5 S} (hone : OneTickPerReading x5)
             rw [hlbl] at hstep
             have hawk : p ∈ S.awake ((x5.cfg k').time : Int) := by
               have h := hstep.1
-              simpa [spec] using h
+              simpa [spec] using h.1
             have htle : (x5.cfg j).time ≤ (x5.cfg k').time :=
               time_le_of_le hmono (le_of_lt hjk')
             have hadvk' : p ∈ S.adv ((x5.cfg k').time : Int) := by
