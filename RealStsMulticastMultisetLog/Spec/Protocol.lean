@@ -798,8 +798,8 @@ def spec {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableEq Msg]
   -- reads some `t`, is unchanged.
   --
   -- * Its local state is known as `l`: its node state is its protocol's `restart` at the reading
-  --   `t`, of its disk `l.disk` when `keep` is `false` and of its memory `l.st` when `keep` is
-  --   `true`. Its disk is kept.
+  --   `t`, handed its disk `l.disk` in every case, and its memory `l.st` as well when `keep` is
+  --   `true` (`none` in its place when `keep` is `false`). Its disk is kept.
   -- * Its local state is unknown (it has never come online; a corrupted validator is not
   --   restarted): it comes online, its local state `Pr.initialLocal p t`, whatever `keep`.
   --
