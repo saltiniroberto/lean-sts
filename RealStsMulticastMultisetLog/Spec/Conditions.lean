@@ -79,8 +79,8 @@ in each. -/
 
     Under it every crash is a `crash p`, taken between steps, when `p`'s disk is `Pr.persist`
     of the state its last completed step left (the framework writes it at the end of every
-    completed reaction). So a restart losing memory, `restart p false`, sees exactly the
-    persistent part of the state the last step left, and reactions are atomic.
+    completed reaction). So a restart, which is handed the disk, sees exactly the persistent
+    part of the state the last step left, and reactions are atomic.
 
     Read aloud: no step of `x` is labelled `crashDuring`. -/
 def NoCrashDuring {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Msg]

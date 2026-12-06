@@ -165,11 +165,12 @@ then on, while it is honest, it does nothing and receives nothing.
 The environment restarts a crashed honest validator whose local state is known by
 `restart p keep`: it leaves `crashed`, its clock is unchanged, and its node state is rebuilt by the
 protocol's routine `Protocol.restart`, at the reading `t` its clock holds. `keep` says whether the
-node's memory survived: with `keep = false`, a reboot, the new state is `Pr.restart t false` of
-the **disk**; with `keep = true`, a return with memory intact, as after a pause of the process, it
-is `Pr.restart t true` of the **memory**. After a `crashDuring`, the memory is the state held
-before the interrupted reaction, since its new state was discarded. The disk is kept in both
-cases, and the view is not touched. No reaction runs at the restart: the node's first reaction
+node's memory survived: the routine is handed the **disk** in every case, and the **memory** too
+when `keep = true`, a return with memory intact, as after a pause of the process; with
+`keep = false`, a reboot, it is handed no memory. After a `crashDuring`, the memory is the state
+held before the interrupted reaction, since its new state was discarded, while the disk holds
+what the reaction wrote before the cut. The disk is kept in both cases, and the view is not
+touched. No reaction runs at the restart: the node's first reaction
 afterwards is its next tick, delivery or `custom` event. Since the view is kept, a promise that a
 restarted validator receives a message again is stated over the delivery steps after its last
 restart with `keep = false`, not over its view (the conditions on executions
@@ -273,27 +274,27 @@ structure Protocol (Node Msg NodeState Ev : Type) where
       disk is `persist` of the initial state. A protocol with nothing in memory writes
       `persist s := s`. -/
   persist : NodeState → NodeState
-  /-- `restart r keep s`: given the boot reading `r` and whether the node's memory survived
-      (`keep`), the node state a validator holds after a restart. A pure change of state: it
-      sends nothing and runs no reaction.
+  /-- `restart r mem d`: given the boot reading `r`, the validator's memory `mem` when it survived
+      the crash (`some s`) or `none` when it was lost, and the validator's disk `d`, the node state
+      a validator holds after a restart. A pure change of state: it sends nothing and runs no
+      reaction.
 
-      With `keep = false` the memory is lost and `s` is the validator's **disk**: what the
-      framework's last write or the protocol's last `write` left there. The result is the
-      state rebuilt from it, with what was held in memory at its initial value. A protocol
-      whose disk holds the whole state writes `restart _ false d := d`; one with nothing on
-      disk `restart r false _ := init r p` for the validator at hand. With `keep = true` the
-      memory survived, as when the process was only paused, and `s` is the validator's
-      **memory**: a protocol that loses nothing then writes `restart _ true s := s`, or
-      keeps the reading `r` in `s`. The reading `r` is the validator's clock reading at the
-      restart, which the restart does not change; a protocol that does not read the time at a
-      restart ignores it.
+      The disk `d` is what the framework's last write or the protocol's last `write` left there,
+      so a protocol may rebuild from it at least what it wrote, including what a reaction cut by a
+      crash wrote before the cut. The memory is handed only when it survived, as when the process
+      was only paused; after a reboot it is `none`, so a lost memory cannot be read. A protocol
+      whose disk holds the whole state writes `restart _ _ d := d`; one with nothing on disk
+      `restart r none _ := init r p` for the validator at hand; one that loses nothing when its
+      memory survives writes `restart _ (some s) _ := s`. The reading `r` is the validator's clock
+      reading at the restart, which the restart does not change; a protocol that does not read the
+      time at a restart ignores it.
 
       Called only for a validator whose local state is known; a restart is enabled only when the
       validator's clock exists, so `r` is always its reading. A restart of a validator whose local
       state is unknown (it has never come online; a corrupted validator is not restarted) does not
       call it: the validator's state is then built from `init` at the reading `r`
       (`Protocol.initialLocal`). -/
-  restart : Time → Bool → NodeState → NodeState
+  restart : Time → Option NodeState → NodeState → NodeState
 
 /-- What a validator holds locally: one structure rather than several parallel maps, so an action
     names the one field it changes and adding per-validator state touches one place.
@@ -306,7 +307,7 @@ structure Local (Node Msg NodeState : Type) where
   st : NodeState
   /-- Its disk: the persistent part of a state, set by the protocol's `write` effects and by
       the framework's write of `persist` of the new state after every completed reaction.
-      A restart that loses the memory rebuilds the state from it. -/
+      Every restart hands it to the protocol's `restart`, which rebuilds the state from it. -/
   disk : NodeState
 
 /-- `Pr.initialLocal p t`: the local state the validator `p` is given when it comes online with an
@@ -461,8 +462,8 @@ inductive Action (Node Msg Ev : Type) where
       whose clock exists, its memory surviving when `keep` is `true`: `p` leaves `crashed`. When
       `p`'s local state is unknown and its clock reads `t`, `p` comes online: its local state
       becomes `Pr.initialLocal p t`, whatever `keep`. When it is known and `p`'s clock reads `t`,
-      its node state becomes its protocol's `restart t false` of its disk when `keep` is `false`,
-      and `restart t true` of its memory when `keep` is `true`; its disk is kept. Its clock and its
+      its node state becomes its protocol's `restart t` of its memory when `keep` is `true`
+      (`none` when `keep` is `false`) and of its disk; its disk is kept. Its clock and its
       view are unchanged. No reaction runs. -/
   | restart (p : Node) (keep : Bool)
   /-- A protocol-specific event fires at `p`. -/
@@ -813,7 +814,7 @@ def spec {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableEq Msg]
       Enabled c := p ∉ c.adv ∧ (p ∈ c.crashed ∨ c[p] = none) ∧ c.clock p ≠ none
       Effect c c' := ∃ t : Time, c.clock p = some t ∧ c' =
         { c.setNode p (some (match c[p] with
-            | some l => { l with st := Pr.restart t keep (if keep then l.st else l.disk) }
+            | some l => { l with st := Pr.restart t (if keep then some l.st else none) l.disk }
             | none => Pr.initialLocal p t))
           with crashed := c.crashed.erase p }
       feasible c h := by

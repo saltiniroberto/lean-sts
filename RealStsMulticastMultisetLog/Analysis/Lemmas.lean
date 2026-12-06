@@ -103,7 +103,7 @@ theorem Step.elim {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableEq
       v ∉ d.adv → (v ∈ d.crashed ∨ d[v] = none) → d.clock v = some t →
       motive (.restart v keep) d
         { d.setNode v (some (match d[v] with
-            | some l => { l with st := Pr.restart t keep (if keep then l.st else l.disk) }
+            | some l => { l with st := Pr.restart t (if keep then some l.st else none) l.disk }
             | none => Pr.initialLocal v t))
           with crashed := d.crashed.erase v })
     -- a protocol event at `v`, up and honest, allowed at its clock reading `t`
@@ -205,7 +205,7 @@ theorem Step.elimR {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableE
       v ∉ d.adv → (v ∈ d.crashed ∨ d[v] = none) → d.clock v = some t →
       motive (.restart v keep) d
         { d.setNode v (some (match d[v] with
-            | some l => { l with st := Pr.restart t keep (if keep then l.st else l.disk) }
+            | some l => { l with st := Pr.restart t (if keep then some l.st else none) l.disk }
             | none => Pr.initialLocal v t))
           with crashed := d.crashed.erase v })
     -- a protocol event at `v`, up and honest, allowed at its clock reading
@@ -279,7 +279,7 @@ theorem Step.corrupt_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [Decid
 
 /-- A `restart v keep` step is taken only at a validator `v` not corrupted, crashed or with its
     local state unknown, whose clock reads some `t`. It takes `v` out of `crashed`; `v`'s local
-    state becomes `Pr.restart t keep` of its memory (`keep = true`) or of its disk (`keep = false`),
+    state becomes `Pr.restart t` of its memory when `keep = true` (none otherwise) and of its disk,
     the disk kept, when it was known, and `Pr.initialLocal v t` when it was unknown; nothing else
     changes (the bare framework). -/
 theorem Step.restart_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [DecidableEq Msg]
@@ -288,7 +288,7 @@ theorem Step.restart_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [Decid
     v ∉ c.adv ∧ (v ∈ c.crashed ∨ c[v] = none) ∧
       ∃ t : Time, c.clock v = some t ∧
         c'[v] = some (match c[v] with
-          | some l => { l with st := Pr.restart t keep (if keep then l.st else l.disk) }
+          | some l => { l with st := Pr.restart t (if keep then some l.st else none) l.disk }
           | none => Pr.initialLocal v t) ∧
         (∀ v' : Node, v' ≠ v → c'[v'] = c[v']) ∧ c'.clock = c.clock ∧ c'.view = c.view ∧
         c'.crashed = c.crashed.erase v ∧ c'.adv = c.adv ∧ c'.sent = c.sent := by
@@ -297,13 +297,13 @@ theorem Step.restart_eq {Node Msg NodeState Ev : Type} [DecidableEq Node] [Decid
     fun v' hv => Config.setNode_other v v' _ c hv, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- A restart of `v` whose local state `l` is known, with the clock reading `t`, leaves `v`'s local
-    state `l` with the memory `Pr.restart t keep` of its memory (`keep = true`) or of its disk
-    (`keep = false`) (the bare framework). -/
+    state `l` with the memory `Pr.restart t` of its memory when `keep = true` (none otherwise) and of
+    its disk (the bare framework). -/
 theorem Step.restart_getElem_of_some {Node Msg NodeState Ev : Type} [DecidableEq Node]
     [DecidableEq Msg] {Pr : Protocol Node Msg NodeState Ev} {v : Node} {keep : Bool}
     {c c' : Config Node Msg NodeState} (h : Step Pr (.restart v keep) c c')
     {l : Local Node Msg NodeState} (hl : c[v] = some l) {t : Time} (ht : c.clock v = some t) :
-    c'[v] = some { l with st := Pr.restart t keep (if keep then l.st else l.disk) } := by
+    c'[v] = some { l with st := Pr.restart t (if keep then some l.st else none) l.disk } := by
   obtain ⟨-, -, t', ht', h', -⟩ := h.restart_eq
   obtain rfl : t' = t := Option.some_injective _ (ht'.symm.trans ht)
   rw [h', hl]
