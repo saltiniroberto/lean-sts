@@ -512,6 +512,37 @@ def TickStep {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Msg]
     (x : ObservedRun (ObservedConfig Node Msg L) (Action Node Msg Ev)) (k : Nat) (p : Node) : Prop :=
   lbl x k = .tick p
 
+/-- Step `k` of `x` is a timer interrupt of `p` that a crash cut (`crashDuring p .tick n`), and it
+    puts on the wire an envelope sent by `p` whose signed message was on the wire in no envelope
+    before the step. A reading of an execution that the conditions on executions of this page may
+    take as part of their acting steps (their parameter `acting`); not part of the bare framework.
+
+    A cut tick that puts nothing new of its own on the wire (it sends nothing before the crash, or
+    only messages already on the wire) is no `FreshCutTickStep`.
+
+    Read aloud: at step `k`, a crash cuts `p`'s tick after `p` has sent an envelope whose signed
+    message no envelope on the wire before step `k` carries. -/
+def FreshCutTickStep {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Msg]
+    (x : ObservedRun (ObservedConfig Node Msg L) (Action Node Msg Ev)) (k : Nat) (p : Node) : Prop :=
+  (∃ n : Nat, lbl x k = .crashDuring p .tick n) ∧ ∃ e ∈ sent x (k + 1) - sent x k, e.sender = p ∧
+    ¬ ∃ e' ∈ sent x k, e'.toSignedMsg = e.toSignedMsg
+
+/-- Step `k` of `x` is a completed timer interrupt of `p` (`TickStep`) or a tick of `p` that a crash
+    cut after `p` put a new envelope of its own on the wire (`FreshCutTickStep`). A reading of an
+    execution that the conditions on executions of this page may take as their acting steps (their
+    parameter `acting`); not part of the bare framework.
+
+    `TickStep x k p` implies `TickOrFreshCutStep x k p`, not the converse, so a network condition
+    read at `TickOrFreshCutStep` promises a delivery before more steps than one read at `TickStep`.
+    It names fewer steps than `ActingStep`: `TickOrFreshCutStep x k p` implies `x.ActingStep k p`,
+    not the converse.
+
+    Read aloud: at step `k`, `p` ticks, or a crash cuts `p`'s tick after `p` has sent an envelope
+    whose signed message no envelope on the wire before step `k` carries. -/
+def TickOrFreshCutStep {Node Msg L Ev : Type} [DecidableEq Node] [DecidableEq Msg]
+    (x : ObservedRun (ObservedConfig Node Msg L) (Action Node Msg Ev)) (k : Nat) (p : Node) : Prop :=
+  TickStep x k p ∨ FreshCutTickStep x k p
+
 /-- `p` is up in every configuration from `i` to `k`: outside the crashed set, with its local state
     known. A reading of an execution that the condition on executions `NetworkSynchrony` uses;
     not part of the bare framework, which defines no "up".
